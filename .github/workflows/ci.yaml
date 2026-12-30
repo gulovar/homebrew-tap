@@ -1,0 +1,30 @@
+# Copyright Gulovar 2026
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  formula:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@ef0ccf4226288a267744fd91840750a0242756ea
+        with:
+          stable: true
+      - run: brew trust --formula gulovar/tap/gulovar
+      - run: brew install --HEAD gulovar/tap/gulovar
+      - run: brew test --HEAD gulovar/tap/gulovar
+      - run: gulovar --version
