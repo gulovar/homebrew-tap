@@ -1,0 +1,35 @@
+# Copyright Gulovar 2026
+# SPDX-License-Identifier: GPL-3.0-only
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  formula:
+    runs-on: macos-26-intel
+    timeout-minutes: 15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_INSTALL_CLEANUP: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Tap the checked-out formula
+        run: |
+          brew tap gulovar/tap "$GITHUB_WORKSPACE"
+          brew trust --formula gulovar/tap/gulovar
+      - name: Install and test the CLI
+        run: |
+          brew install --HEAD gulovar/tap/gulovar
+          brew test --HEAD gulovar/tap/gulovar
+          gulovar --version
