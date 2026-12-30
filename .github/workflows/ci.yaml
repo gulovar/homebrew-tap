@@ -14,22 +14,17 @@ permissions:
 
 jobs:
   formula:
-    runs-on: macos-26-intel
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
       HOMEBREW_NO_INSTALL_CLEANUP: "1"
       HOMEBREW_NO_ANALYTICS: "1"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: Homebrew/actions/setup-homebrew@ef0ccf4226288a267744fd91840750a0242756ea
         with:
-          persist-credentials: false
-      - name: Tap the checked-out formula
-        run: |
-          brew tap gulovar/tap "$GITHUB_WORKSPACE"
-          brew trust --formula gulovar/tap/gulovar
-      - name: Install and test the CLI
-        run: |
-          brew install --HEAD gulovar/tap/gulovar
-          brew test --HEAD gulovar/tap/gulovar
-          gulovar --version
+          stable: true
+      - run: brew trust --formula gulovar/tap/gulovar
+      - run: brew install --HEAD gulovar/tap/gulovar
+      - run: brew test --HEAD gulovar/tap/gulovar
+      - run: gulovar --version
